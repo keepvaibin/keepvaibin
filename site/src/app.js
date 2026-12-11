@@ -132,6 +132,9 @@
   document.addEventListener('pointerover', warm, { passive: true });
   document.addEventListener('focusin', warm);
 
+  // iOS only shows :active (the pressed titlebar buttons) when a touch listener exists.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
   if (!navigator.connection?.saveData) {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
     idle(() => ROUTES.forEach(fetchPage));

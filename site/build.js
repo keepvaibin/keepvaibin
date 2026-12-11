@@ -73,7 +73,8 @@ const btn = (href, label, icon = '', cls = 'btn') =>
 
 const avatar = (size, cls) => (profile.avatar ? img(profile.avatar, size, `avatar ${cls}`) : px('user', size, `avatar ${cls}`));
 
-const TB_BUTTONS = `<span class="tb-btns" aria-hidden="true"><span class="tb-btn"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M1 5h6v2H1z"/></svg></span><span class="tb-btn"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></span><span class="tb-btn tb-close"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></span></span>`;
+// Minimize, maximize and close. They press like the real thing but don't do anything.
+const TB_BUTTONS = `<span class="tb-btns" aria-hidden="true"><button type="button" class="tb-btn" tabindex="-1"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M1 5h6v2H1z"/></svg></button><button type="button" class="tb-btn" tabindex="-1"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></button><button type="button" class="tb-btn tb-close" tabindex="-1"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></button></span>`;
 
 // A classic window. With `heading` the title is a real heading; otherwise it's a label.
 function win({ title, icon, body, heading = null, cls = '', bodyCls = '' }) {

@@ -155,11 +155,20 @@ code { font-family: var(--mono); font-size: 0.9em; }
   place-items: center;
   width: 18px;
   height: 16px;
+  padding: 0;
+  border: 0;
   background: var(--face);
   box-shadow: var(--raised);
+  cursor: default;
+  outline: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .tb-close { margin-left: 2px; }
 .tb-btn svg { fill: #000; }
+.tb-btn:active { box-shadow: var(--pressed); }
+.tb-btn:active svg { transform: translate(1px, 1px); }
 
 .win-body { padding: 22px 24px 24px; }
 .win-body.paper { margin-top: 3px; padding: 22px 26px; background: #fff; box-shadow: var(--sunken); }
