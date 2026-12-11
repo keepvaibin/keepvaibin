@@ -155,14 +155,22 @@ code { font-family: var(--mono); font-size: 0.92em; }
 
 .profile {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 48px 1fr;
   align-items: center;
   gap: 4px 10px;
   padding: 10px;
   background: var(--face);
   box-shadow: var(--raised);
 }
-.avatar { width: 32px; height: 32px; }
+.avatar {
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  object-fit: cover;
+  object-position: center 20%;
+  background: #fff;
+  box-shadow: var(--sunken);
+}
 .profile-name { font-weight: 700; }
 .profile-handle { font-size: 13px; color: #222; }
 .profile-tagline {
@@ -518,6 +526,16 @@ code { font-family: var(--mono); font-size: 0.92em; }
 
 @media (max-width: 1023px) { .groups { grid-template-columns: 1fr; } }
 
+@media (min-width: 768px) {
+  .panel { gap: 10px; }
+  .pane-body { padding: 10px 14px; }
+  .pane-body.doc { gap: 8px; }
+  .action { min-height: 46px; padding: 6px 12px; }
+  .card { gap: 8px; padding-bottom: 10px; }
+  .art { aspect-ratio: 11 / 5; }
+  .emblem { height: clamp(60px, 25cqw, 140px); }
+}
+
 /* dialogs (support, 404) */
 .dialog { width: 100%; max-width: 620px; margin: 8px auto 0; }
 .dialog-small { max-width: 480px; }
@@ -564,7 +582,7 @@ html.busy, html.busy * { cursor: progress !important; }
 
   .frame { display: flex; flex-direction: column; gap: 12px; margin: 0 4px; padding: 10px; }
   .sidebar { display: contents; }
-  .profile { order: 0; grid-template-columns: 32px 1fr; padding: 8px 10px; }
+  .profile { order: 0; grid-template-columns: 48px 1fr; padding: 8px 10px; }
   .profile-tagline { margin-top: 4px; padding-top: 4px; }
   .navbtns { display: none; }
   .content { order: 1; }

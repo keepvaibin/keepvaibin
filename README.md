@@ -1,3 +1,5 @@
+<img src=".github/avatar.png" width="96" height="96" align="right" alt="keepvaibin">
+
 ## Hey, I'm keepvaibin!
 
 <!-- EDIT ME: this is the first thing people see on your GitHub profile. -->

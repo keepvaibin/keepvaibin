@@ -95,8 +95,8 @@ const titlebarButtons = `
       </span>`;
 
 function avatar() {
-  if (profile.avatar) return img(profile.avatar, 32, 'avatar', '');
-  return px('user', 32, 'avatar');
+  if (profile.avatar) return img(profile.avatar, 48, 'avatar', '');
+  return px('user', 48, 'avatar');
 }
 
 function shell(p) {

@@ -14,8 +14,8 @@ export const profile = {
     'Right now that means Nebula and LumaLink. Both are open source and free, and they always will be.',
   ],
 
-  // Leave null to use the pixel person icon, or set a path like '/assets/me.png'.
-  avatar: null,
+  // Your picture in the sidebar. Set to null to use the pixel person icon instead.
+  avatar: '/assets/avatar.png',
 };
 
 export const site = {
