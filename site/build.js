@@ -68,52 +68,41 @@ const ICON = {
 const img = (src, size, cls = '', alt = '') =>
   `<img src="${src}" width="${size}" height="${size}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} decoding="async">`;
 
-const ext = (href, label, icon = '', cls = 'btn') =>
+const btn = (href, label, icon = '', cls = 'btn') =>
   `<a class="${cls}" href="${esc(href)}">${icon}<span>${label}</span></a>`;
+
+const avatar = (size, cls) => (profile.avatar ? img(profile.avatar, size, `avatar ${cls}`) : px('user', size, `avatar ${cls}`));
+
+const TB_BUTTONS = `<span class="tb-btns" aria-hidden="true"><span class="tb-btn"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M1 5h6v2H1z"/></svg></span><span class="tb-btn"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></span><span class="tb-btn tb-close"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></span></span>`;
+
+// A classic window. With `heading` the title is a real heading; otherwise it's a label.
+function win({ title, icon, body, heading = null, cls = '', bodyCls = '' }) {
+  const tag = heading || 'span';
+  const label = heading ? '' : ` aria-label="${esc(title)}"`;
+  return `<section class="win${cls ? ' ' + cls : ''}"${label}>
+            <div class="win-title">${icon}<${tag} class="win-name">${title}</${tag}>${TB_BUTTONS}</div>
+            <div class="win-body${bodyCls ? ' ' + bodyCls : ''}">
+${body}
+            </div>
+          </section>`;
+}
 
 // ---------- shared chrome ----------
 
-const TABS = [
-  { id: 'home', href: '/', label: 'Home', side: 'Overview', icon: () => px('computer') },
-  { id: 'nebula', href: '/nebula/', label: 'Nebula', side: 'Nebula', icon: () => img(ICON.nebulaDark, 16) },
-  { id: 'lumalink', href: '/lumalink/', label: 'LumaLink', side: 'LumaLink', icon: () => img(ICON.luma, 16) },
-  { id: 'support', href: '/donate/', label: 'Support', side: 'Support', icon: () => px('heart') },
+const NAV = [
+  { id: 'home', href: '/', label: 'Home', icon: () => px('computer') },
+  { id: 'nebula', href: '/nebula/', label: 'Nebula', icon: () => img(ICON.nebulaDark, 16) },
+  { id: 'lumalink', href: '/lumalink/', label: 'LumaLink', icon: () => img(ICON.luma, 16) },
+  { id: 'support', href: '/donate/', label: 'Support', icon: () => px('heart') },
 ];
 
-const SIDE_LINKS = [
-  { href: links.github, label: 'GitHub', icon: 'terminal', rel: 'me' },
-  { href: links.discord, label: 'Discord', icon: 'chat' },
-  { href: links.kofi, label: 'Ko-fi', icon: 'coffee' },
-  { href: links.nebulaSite, label: 'nebula.keepvaibin.com', icon: 'globe' },
-];
-
-const titlebarButtons = `
-      <span class="tb-btns" aria-hidden="true">
-        <span class="tb-btn"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M1 5h6v2H1z"/></svg></span>
-        <span class="tb-btn"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></span>
-        <span class="tb-btn tb-close"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></span>
-      </span>`;
-
-function avatar() {
-  if (profile.avatar) return img(profile.avatar, 48, 'avatar', '');
-  return px('user', 48, 'avatar');
-}
+const MENU_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg>`;
 
 function shell(p) {
-  const tabs = TABS.map((t) => {
-    const on = t.id === p.tab;
-    const reachable = on || (!p.tab && t.id === 'home');
-    return `<a role="tab" class="tab" id="tab-${t.id}" href="${t.href}" aria-selected="${on}" aria-controls="panel" tabindex="${reachable ? 0 : -1}">${t.icon()}<span>${t.label}</span></a>`;
-  }).join('\n          ');
-
-  const nav = TABS.map((t) => {
-    const on = t.id === p.tab;
-    return `<li><a class="navbtn" href="${t.href}"${on ? ' aria-current="page"' : ''}>${t.icon()}<span>${t.side}</span></a></li>`;
-  }).join('\n            ');
-
-  const sideLinks = SIDE_LINKS.map(
-    (l) => `<li><a href="${esc(l.href)}"${l.rel ? ` rel="${l.rel}"` : ''}>${px(l.icon)}<span>${esc(l.label)}</span></a></li>`,
-  ).join('\n              ');
+  const nav = NAV.map(
+    (n) =>
+      `<li><a class="navbtn" href="${n.href}"${n.id === p.nav ? ' aria-current="page"' : ''}>${n.icon()}<span>${n.label}</span></a></li>`,
+  ).join('\n            ');
 
   const url = site.url + p.route;
   const ogImage = site.url + (p.ogImage || '/assets/og.png');
@@ -126,7 +115,7 @@ function shell(p) {
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
 ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
-<meta name="theme-color" content="#008080">
+<meta name="theme-color" content="#c0c0c0">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="keepvaibin">
@@ -137,62 +126,38 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta name="twitter:card" content="${p.ogImage ? 'summary' : 'summary_large_image'}">
 <link rel="icon" href="${p.favicon}" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VERSION.css}">
+<script>document.documentElement.classList.add('js')</script>
 <script src="/assets/app.js?v=${ASSET_VERSION.js}" defer></script>
 </head>
 <body>
-<a class="skip" href="#panel">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 ${sprite}
-<div class="desktop">
-  <div class="window">
-    <div class="chrome-top">
-      <header class="titlebar">
-        <img id="titlebar-icon" class="titlebar-icon" src="${p.appIcon}" width="16" height="16" alt="">
-        <span id="titlebar-text" class="titlebar-text">${esc(p.appTitle)}</span>${titlebarButtons}
-      </header>
-      <nav class="tabnav" aria-label="Site">
-        <div class="tabbar" role="tablist" aria-label="Sections">
-          ${tabs}
-        </div>
-      </nav>
-    </div>
-    <div class="frame">
-      <aside class="sidebar" aria-label="About keepvaibin">
-        <div class="profile">
-          ${avatar()}
-          <div class="profile-text">
-            <p class="profile-name">${esc(profile.name)}</p>
-            <p class="profile-handle">${esc(profile.handle)}</p>
-          </div>
-          <p class="profile-tagline">${esc(profile.tagline)}</p>
-        </div>
-        <nav class="navbtns" aria-label="Pages">
-          <ul>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">${avatar(40, 'avatar-sm')}<span>${esc(profile.name)}</span></a>
+    <button class="btn menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">${MENU_ICON}<span>Menu</span></button>
+    <nav id="site-nav" class="sitenav" aria-label="Main">
+      <ul>
             ${nav}
-          </ul>
-        </nav>
-        <div class="links">
-          <h2 class="links-title">Links</h2>
-          <ul>
-              ${sideLinks}
-          </ul>
-        </div>
-      </aside>
-      <main id="main" class="content">
-        <div class="addressbar">
-          <span class="addressbar-label" aria-hidden="true">Address</span>
-          <div class="field">${px('globe')}<span id="address-text">${esc(p.address ?? 'keepvaibin.com' + p.route)}</span></div>
-        </div>
-        <section id="panel" class="panel" role="tabpanel" tabindex="-1" ${p.tab ? `aria-labelledby="tab-${p.tab}"` : `aria-label="${esc(p.appTitle)}"`}>
-${p.panel}
-        </section>
-      </main>
-    </div>
-    <footer class="statusbar">
-      <p>Ready</p>
-      <p>&copy; ${YEAR} keepvaibin</p>
-    </footer>
+      </ul>
+    </nav>
   </div>
-</div>
+</header>
+<main id="main" class="page" tabindex="-1">
+  <div class="container stack">
+${p.content}
+  </div>
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <p class="status">&copy; ${YEAR} keepvaibin</p>
+    <ul class="footer-links">
+      <li><a href="${links.github}" rel="me">${px('terminal')}<span>GitHub</span></a></li>
+      <li><a href="${links.discord}">${px('chat')}<span>Discord</span></a></li>
+      <li><a href="/donate/">${px('heart')}<span>Support</span></a></li>
+    </ul>
+  </div>
+</footer>
 </body>
 </html>
 `;
@@ -203,19 +168,14 @@ ${p.panel}
 const platformBadges = (list) =>
   `<ul class="badges" aria-label="Platforms">${list.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 
-function homePanel() {
-  const bio = profile.bio.map((para) => `<p>${esc(para)}</p>`).join('\n                ');
-
-  const nebulaArt = `
-              <div class="banner"><div class="art art-nebula" aria-hidden="true">
+const nebulaArt = `<div class="banner"><div class="art art-nebula" aria-hidden="true">
                 <span class="stars"></span><span class="stars stars-2"></span>
                 <span class="orbit"></span><span class="orbit orbit-2"></span>
-                <span class="emblem-wrap">${img(ICON.nebulaLight, 128, 'emblem')}<span class="wordmark">NEBULA</span></span>
+                <span class="emblem-wrap">${img(ICON.nebulaLight, 160, 'emblem')}<span class="wordmark">NEBULA</span></span>
               </div></div>`;
 
-  const lumaArt = `
-              <div class="banner"><div class="art art-luma" aria-hidden="true">
-                ${img(ICON.luma, 128, 'luma-icon')}
+const lumaArt = `<div class="banner"><div class="art art-luma" aria-hidden="true">
+                ${img(ICON.luma, 160, 'luma-icon')}
                 <span class="mini-win">
                   <span class="mini-title">lumalink</span>
                   <span class="mini-term"><span class="pr">&gt;</span> lumalink build my-mod
@@ -226,241 +186,309 @@ function homePanel() {
                 </span>
               </div></div>`;
 
-  return `          <div class="pane">
-            <div class="pane-title">${px('info')}<span>about.txt</span></div>
-            <div class="pane-body doc">
-              <h1>About me</h1>
+function homeContent() {
+  const bio = profile.bio.map((para) => `<p>${esc(para)}</p>`).join('\n                ');
+
+  const hero = win({
+    title: esc(profile.name),
+    icon: px('computer'),
+    cls: 'hero-win',
+    body: `              <div class="hero">
+                ${avatar(88, 'avatar-lg')}
+                <div class="hero-text">
+                  <h1>${esc(profile.greeting)}</h1>
+                  <p class="lead">${esc(profile.tagline)}</p>
+                  <div class="bio">
                 ${bio}
-            </div>
-          </div>
-
-          <ul class="actions">
-            <li>${ext(links.nebulaReleases, '<b>Get Nebula</b><small>Latest release on GitHub</small>', px('download', 32), 'action')}</li>
-            <li>${ext(links.lumalinkReleases, '<b>Get LumaLink</b><small>Setup for Windows, Linux and macOS</small>', px('download', 32), 'action')}</li>
-            <li>${ext(links.moddingDocs, '<b>Modding docs</b><small>Make your first Nebula mod</small>', px('book', 32), 'action')}</li>
-          </ul>
-
-          <div class="section-head">
-            <h2>${px('folder')}<span>Projects</span></h2>
-            <span class="count">2 object(s)</span>
-          </div>
-
-          <ul class="cards">
-            <li class="card">${nebulaArt}
-              <div class="card-meta">
-                ${img(ICON.nebulaDark, 32)}
-                <div>
-                  <h3>Nebula</h3>
-                  <p>Native PC port of a Wii classic, with its own renderer, sound engine and mod support.</p>
+                  </div>
+                  <ul class="textlinks">
+                    <li><a href="${links.github}" rel="me">${px('terminal')}<span>GitHub</span></a></li>
+                    <li><a href="${links.discord}">${px('chat')}<span>Discord</span></a></li>
+                  </ul>
                 </div>
-              </div>
+              </div>`,
+  });
+
+  const nebula = win({
+    title: 'Nebula',
+    heading: 'h3',
+    icon: img(ICON.nebulaLight, 16),
+    cls: 'card',
+    body: `              ${nebulaArt}
+              <p class="card-sub">Native PC port of a Wii classic, with its own renderer, sound engine and mod support.</p>
               ${platformBadges(['Windows', 'Linux', 'macOS', 'Android'])}
               <div class="btnrow">
-                <a class="btn btn-default" href="/nebula/">Open App</a>
-                ${ext(links.nebulaSite, 'Website')}
-                ${ext(links.nebulaRepo, 'GitHub')}
-              </div>
-            </li>
-            <li class="card">${lumaArt}
-              <div class="card-meta">
-                ${img(ICON.luma, 32)}
-                <div>
-                  <h3>LumaLink</h3>
-                  <p>Makes, checks, builds and packs mods for Nebula, in a window or on the command line.</p>
-                </div>
-              </div>
+                <a class="btn btn-default" href="/nebula/">Open Nebula</a>
+                ${btn(links.nebulaSite, 'Website', px('globe'))}
+                ${btn(links.nebulaRepo, 'GitHub', px('terminal'))}
+              </div>`,
+  });
+
+  const luma = win({
+    title: 'LumaLink',
+    heading: 'h3',
+    icon: img(ICON.luma, 16),
+    cls: 'card',
+    body: `              ${lumaArt}
+              <p class="card-sub">Makes, checks, builds and packs mods for Nebula, in a window or on the command line.</p>
               ${platformBadges(['Windows', 'Linux', 'macOS'])}
               <div class="btnrow">
-                <a class="btn btn-default" href="/lumalink/">Open App</a>
-                ${ext(links.lumalinkRepo, 'GitHub')}
-                ${ext(links.moddingDocs, 'Docs')}
-              </div>
-            </li>
-          </ul>`;
+                <a class="btn btn-default" href="/lumalink/">Open LumaLink</a>
+                ${btn(links.moddingDocs, 'Docs', px('book'))}
+                ${btn(links.lumalinkRepo, 'GitHub', px('terminal'))}
+              </div>`,
+  });
+
+  return `          ${hero}
+
+          <section class="section" id="projects" aria-labelledby="projects-title">
+            <div class="section-head">
+              <h2 id="projects-title">${px('folder', 24)}<span>Projects</span></h2>
+              <span class="count">2 object(s)</span>
+            </div>
+            <div class="cards">
+          ${nebula}
+          ${luma}
+            </div>
+          </section>`;
 }
 
 const list = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
-const group = (title, items) => `<section class="group"><h2>${title}</h2>${list(items)}</section>`;
+const group = (title, items) => `<section class="group"><h3>${title}</h3>${list(items)}</section>`;
 
-function table(caption, head, rows) {
+function table(head, rows) {
   return `<div class="listview">
-            <table>
-              <caption>${caption}</caption>
-              <thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
-              <tbody>
-                ${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`).join('\n                ')}
-              </tbody>
-            </table>
-          </div>`;
+              <table>
+                <thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+                <tbody>
+                  ${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`).join('\n                  ')}
+                </tbody>
+              </table>
+            </div>`;
 }
 
-function appHead(icon, name, sub) {
-  return `<div class="apphead">
-            ${img(icon, 48, 'apphead-icon')}
-            <div>
-              <h1>${name}</h1>
-              <p>${sub}</p>
-            </div>
-          </div>`;
+function appHero({ name, icon, titleIcon, sub, buttons }) {
+  return win({
+    title: name,
+    icon: img(titleIcon, 16),
+    body: `              <div class="apphero">
+                ${img(icon, 96, 'apphero-icon')}
+                <div>
+                  <h1>${name}</h1>
+                  <p class="lead">${sub}</p>
+                  <div class="btnrow">
+                    ${buttons}
+                  </div>
+                </div>
+              </div>`,
+  });
 }
 
-function nebulaPanel() {
-  return `          ${appHead(ICON.nebulaDark, 'Nebula', 'Unofficial native PC port for Windows, Linux, macOS and Android')}
+function nebulaContent() {
+  return `          ${appHero({
+    name: 'Nebula',
+    icon: ICON.nebulaDark,
+    titleIcon: ICON.nebulaLight,
+    sub: 'Unofficial native PC port for Windows, Linux, macOS and Android',
+    buttons: [
+      btn(links.nebulaReleases, 'Download', px('download'), 'btn btn-default'),
+      btn(links.nebulaSite, 'Website', px('globe')),
+      btn(links.nebulaRepo, 'GitHub', px('terminal')),
+    ].join('\n                    '),
+  })}
 
-          <div class="doc sunken">
-            <p>Nebula is an unofficial native PC port of Super Mario Galaxy. It's built on the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation, and I've replaced the console-era parts of the engine (graphics, audio, loading, UI, particles, input and saves) with native ones. The gameplay, physics and 60 Hz game logic stay exactly how they were.</p>
-            <p>The biggest change is the renderer. The game used to write a long stream of Wii GPU commands every frame, and Nebula had to decode all of it again on the PC side. Now the game builds a list of real objects (meshes, materials, matrices, lights) and the renderer just walks that list. That's also what made frame interpolation, DLSS and frame generation possible.</p>
-            <p>You need your own copy of the game. Nebula doesn't include it, and it isn't affiliated with or endorsed by Nintendo.</p>
-          </div>
+          ${win({
+            title: 'About Nebula',
+            heading: 'h2',
+            icon: px('book'),
+            bodyCls: 'paper doc',
+            body: `              <p>Nebula is an unofficial native PC port of Super Mario Galaxy. It's built on the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation, and I've replaced the console-era parts of the engine (graphics, audio, loading, UI, particles, input and saves) with native ones. The gameplay, physics and 60 Hz game logic stay exactly how they were.</p>
+              <p>The biggest change is the renderer. The game used to write a long stream of Wii GPU commands every frame, and Nebula had to decode all of it again on the PC side. Now the game builds a list of real objects (meshes, materials, matrices, lights) and the renderer just walks that list. That's also what made frame interpolation, DLSS and frame generation possible.</p>
+              <p>You need your own copy of the game. Nebula doesn't include it, and it isn't affiliated with or endorsed by Nintendo. Questions or bug reports? Come by the <a href="${links.discord}">Discord</a>.</p>
+              <p class="note">Nebula icon by <a href="https://github.com/laihco">laihco</a>. The game's logic comes from the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation by SMGCommunity.</p>`,
+          })}
 
-          <div class="btnrow">
-            <a class="btn btn-default" href="${links.nebulaSite}">${px('globe')}<span>nebula.keepvaibin.com</span></a>
-            ${ext(links.nebulaRepo, 'GitHub', px('terminal'))}
-            ${ext(links.nebulaReleases, 'Download', px('download'))}
-            ${ext(links.discord, 'Discord', px('chat'))}
-          </div>
+          ${win({
+            title: 'Features',
+            heading: 'h2',
+            icon: px('folder'),
+            body: `              <div class="groups">
+                ${group('Renderers', [
+                  'Direct3D 12, Direct3D 11 and Vulkan on Windows, all in one install',
+                  'Vulkan on Linux and Android (custom drivers like Turnip work too), Metal on macOS',
+                  'One shared piece of code walks the draw list for every renderer',
+                  'Every shader the game needs is made ahead of time and prepared in the background',
+                ])}
+                ${group('Picture', [
+                  'DLSS, FSR 1, FSR 3, XeSS, SGSR 2 and MetalFX upscaling',
+                  'Native frame interpolation for high refresh rate displays, plus DLSS and FSR frame generation',
+                  '10-bit color blending, stencil shadows and HDR',
+                  'MSAA, SMAA, FXAA, DLAA, SSAO and GTAO',
+                  'Any aspect ratio, Dolphin-format texture packs and replacement movies',
+                ])}
+                ${group('Under the hood', [
+                  "A native floating-point audio mixer at your sound device's own sample rate",
+                  'Signed distance field fonts, so text stays sharp even at 4K',
+                  'Setup reads your disc once. Nothing gets compiled on your computer',
+                  "Saves are written safely, so a crash mid-save can't corrupt them",
+                  'Portable installs and signed updates',
+                ])}
+                ${group('Mods (LumaCore)', [
+                  "Mods can hook the game's own functions and add objects, stages, music, menus and more",
+                  "Mod code is real native code, so there's no interpreter slowing it down",
+                  'One <code>.luma</code> file works on every platform and every disc',
+                  'Saves, files and network access sit behind permissions the player grants',
+                  'You make them with <a href="/lumalink/">LumaLink</a>',
+                ])}
+              </div>`,
+          })}
 
-          <div class="groups">
-            ${group('Renderers', [
-              'Direct3D 12, Direct3D 11 and Vulkan on Windows, all in one install',
-              'Vulkan on Linux and Android (custom drivers like Turnip work too), Metal on macOS',
-              'One shared piece of code walks the draw list for every renderer',
-              'Every shader the game needs is made ahead of time and prepared in the background',
-            ])}
-            ${group('Picture', [
-              'DLSS, FSR 1, FSR 3, XeSS, SGSR 2 and MetalFX upscaling',
-              'Native frame interpolation for high refresh rate displays, plus DLSS and FSR frame generation',
-              '10-bit color blending, stencil shadows and HDR',
-              'MSAA, SMAA, FXAA, DLAA, SSAO and GTAO',
-              'Any aspect ratio, Dolphin-format texture packs and replacement movies',
-            ])}
-            ${group('Under the hood', [
-              'A native floating-point audio mixer at your sound device\'s own sample rate',
-              'Signed distance field fonts, so text stays sharp even at 4K',
-              'Setup reads your disc once. Nothing gets compiled on your computer',
-              'Saves are written safely, so a crash mid-save can\'t corrupt them',
-              'Portable installs and signed updates',
-            ])}
-            ${group('Mods (LumaCore)', [
-              'Mods can hook the game\'s own functions and add objects, stages, music, menus and more',
-              'Mod code is real native code, so there\'s no interpreter slowing it down',
-              'One <code>.luma</code> file works on every platform and every disc',
-              'Saves, files and network access sit behind permissions the player grants',
-              'You make them with <a href="/lumalink/">LumaLink</a>',
-            ])}
-          </div>
-
-          ${table('Platforms', ['System', 'Versions', 'Renderer'], [
-            ['Windows', '7 SP1 to 11', 'Direct3D 12, Direct3D 11, Vulkan'],
-            ['Linux', 'x86-64 and ARM64', 'Vulkan'],
-            ['macOS', '12 or later, Apple silicon and Intel', 'Metal'],
-            ['Android', '8 or later', 'Vulkan'],
-          ])}
-
-          <p class="note">Nebula icon by <a href="https://github.com/laihco">laihco</a>. The game's logic comes from the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation by SMGCommunity.</p>`;
+          ${win({
+            title: 'Platforms',
+            heading: 'h2',
+            icon: px('computer'),
+            body: `            ${table(['System', 'Versions', 'Renderer'], [
+              ['Windows', '7 SP1 to 11', 'Direct3D 12, Direct3D 11, Vulkan'],
+              ['Linux', 'x86-64 and ARM64', 'Vulkan'],
+              ['macOS', '12 or later, Apple silicon and Intel', 'Metal'],
+              ['Android', '8 or later', 'Vulkan'],
+            ])}`,
+          })}`;
 }
 
-function lumalinkPanel() {
-  return `          ${appHead(ICON.luma, 'LumaLink', 'Mod workbench for Nebula on Windows, Linux and macOS')}
+function lumalinkContent() {
+  return `          ${appHero({
+    name: 'LumaLink',
+    icon: ICON.luma,
+    titleIcon: ICON.luma,
+    sub: 'Mod workbench for Nebula on Windows, Linux and macOS',
+    buttons: [
+      btn(links.lumalinkReleases, 'Download', px('download'), 'btn btn-default'),
+      btn(links.moddingDocs, 'Modding docs', px('book')),
+      btn(links.lumalinkRepo, 'GitHub', px('terminal')),
+    ].join('\n                    '),
+  })}
 
-          <div class="doc sunken">
-            <p>LumaLink makes, checks, builds and packs mods for <a href="/nebula/">Nebula</a> (<code>.luma</code> files). It checks your mod with the game's own validator, so a mod LumaLink packs is one the game will accept.</p>
-            <p>It has a normal window and a command line. Setup installs everything you need, the compiler included (clang and lld from LLVM 22.1.6), just for your account, so there's no administrator password. You don't even need Nebula installed to build, check and pack mods.</p>
-          </div>
+          ${win({
+            title: 'About LumaLink',
+            heading: 'h2',
+            icon: px('book'),
+            bodyCls: 'paper doc',
+            body: `              <p>LumaLink makes, checks, builds and packs mods for <a href="/nebula/">Nebula</a> (<code>.luma</code> files). It checks your mod with the game's own validator, so a mod LumaLink packs is one the game will accept.</p>
+              <p>It has a normal window and a command line. Setup installs everything you need, the compiler included (clang and lld from LLVM 22.1.6), just for your account, so there's no administrator password. You don't even need Nebula installed to build, check and pack mods.</p>`,
+          })}
 
-          <div class="btnrow">
-            <a class="btn btn-default" href="${links.lumalinkRepo}">${px('terminal')}<span>GitHub</span></a>
-            ${ext(links.lumalinkReleases, 'Download', px('download'))}
-            ${ext(links.moddingDocs, 'Modding docs', px('book'))}
-          </div>
+          ${win({
+            title: 'Features',
+            heading: 'h2',
+            icon: px('folder'),
+            body: `              <div class="groups">
+                ${group('LumaScript', [
+                  'A language I made to make writing mods way easier',
+                  'Use any function, class or field in the game just by its name',
+                  'Every name gets checked against the game when you build, so a typo is an error right away instead of a crash later',
+                  'Rather write C? That works too',
+                ])}
+                ${group('Checking and packing', [
+                  '<code>lumalink check</code> lists every problem with its code, file and line',
+                  '<code>--json</code> output for editors and other tools',
+                  '<code>lumalink pack</code> only writes the <code>.luma</code> once every rule passes',
+                  'One <code>.luma</code> works on every platform and every disc',
+                ])}
+                ${group('Testing', [
+                  "Hit Play in Nebula and your mod's code reloads live while the game is running",
+                  '<code>lumalink test</code> runs your test blocks in the game, hidden and silent',
+                  '<code>lumalink run</code> imports the mod into the installed game and starts it',
+                ])}
+                ${group('Updates and converting', [
+                  'Turns Riivolution mods and texture packs into <code>.luma</code> files',
+                  'Checks for new releases by itself, and only runs an update signed with the release key',
+                  '<code>lumalink update</code> installs the newest version right away',
+                ])}
+              </div>`,
+          })}
 
-          <div class="groups">
-            ${group('LumaScript', [
-              'A language I made to make writing mods way easier',
-              'Use any function, class or field in the game just by its name',
-              'Every name gets checked against the game when you build, so a typo is an error right away instead of a crash later',
-              'Rather write C? That works too',
-            ])}
-            ${group('Checking and packing', [
-              '<code>lumalink check</code> lists every problem with its code, file and line',
-              '<code>--json</code> output for editors and other tools',
-              '<code>lumalink pack</code> only writes the <code>.luma</code> once every rule passes',
-              'One <code>.luma</code> works on every platform and every disc',
-            ])}
-            ${group('Testing', [
-              'Hit Play in Nebula and your mod\'s code reloads live while the game is running',
-              '<code>lumalink test</code> runs your test blocks in the game, hidden and silent',
-              '<code>lumalink run</code> imports the mod into the installed game and starts it',
-            ])}
-            ${group('Updates and converting', [
-              'Turns Riivolution mods and texture packs into <code>.luma</code> files',
-              'Checks for new releases by itself, and only runs an update signed with the release key',
-              '<code>lumalink update</code> installs the newest version right away',
-            ])}
-          </div>
+          ${win({
+            title: 'Commands',
+            heading: 'h2',
+            icon: px('terminal'),
+            body: `            ${table(['Command', 'What it does'], [
+              ['<code>lumalink new</code>', 'Starts a mod: <code>luma.json</code> and an empty base layer'],
+              ['<code>lumalink build</code>', "Builds the mod's LumaScript and C for every platform"],
+              ['<code>lumalink check</code>', 'Lists every problem with its code, file and line'],
+              ['<code>lumalink pack</code>', 'Writes the <code>.luma</code> once every rule passes'],
+              ['<code>lumalink run</code>', 'Imports the mod into the installed game and starts it'],
+              ['<code>lumalink test</code>', 'Builds the mod and runs its tests in the game'],
+            ])}`,
+          })}
 
-          ${table('Commands', ['Command', 'What it does'], [
-            ['<code>lumalink new</code>', 'Starts a mod: <code>luma.json</code> and an empty base layer'],
-            ['<code>lumalink build</code>', 'Builds the mod\'s LumaScript and C for every platform'],
-            ['<code>lumalink check</code>', 'Lists every problem with its code, file and line'],
-            ['<code>lumalink pack</code>', 'Writes the <code>.luma</code> once every rule passes'],
-            ['<code>lumalink run</code>', 'Imports the mod into the installed game and starts it'],
-            ['<code>lumalink test</code>', 'Builds the mod and runs its tests in the game'],
-          ])}
-
-          ${table('Platforms', ['System', 'Supported'], [
-            ['Windows', 'x64 and ARM64'],
-            ['Linux', 'x86-64 or ARM64, glibc 2.35 or later'],
-            ['macOS', 'Apple silicon or Intel'],
-          ])}`;
+          ${win({
+            title: 'Platforms',
+            heading: 'h2',
+            icon: px('computer'),
+            body: `            ${table(['System', 'Supported'], [
+              ['Windows', 'x64 and ARM64'],
+              ['Linux', 'x86-64 or ARM64, glibc 2.35 or later'],
+              ['macOS', 'Apple silicon or Intel'],
+            ])}`,
+          })}`;
 }
 
-function supportPanel() {
-  return `          <div class="dialog">
-            <div class="pane-title">${px('heart')}<span>Support keepvaibin</span></div>
-            <div class="dialog-body">
-              <div class="dialog-main">
-                ${px('heart', 32, 'dialog-icon')}
+function dialog({ title, icon, iconName, h1, paras, buttons, small = false }) {
+  return `          <div class="dialog-page">
+          ${win({
+            title,
+            icon,
+            cls: `dialog${small ? ' dialog-small' : ''}`,
+            body: `              <div class="dialog-main">
+                ${px(iconName, 32, 'dialog-icon')}
                 <div class="doc">
-                  <h1>Support keepvaibin</h1>
-                  <p>Everything I make is open source and free, and it's going to stay that way. Nothing I make is ever going to be locked behind a paywall.</p>
-                  <p>If you like what I'm doing and want to chip in, you can leave a tip on Ko-fi. It's completely optional! Tips go toward coffee, snacks (okay, mostly Taco Bell) and the time I spend on open source stuff in general.</p>
-                  <p>And if you can't or don't want to, that's totally fine. Using the stuff I make, reporting bugs and telling people about it helps a ton too.</p>
-                  <p>Thank you!</p>
+                  <h1>${h1}</h1>
+                  ${paras.join('\n                  ')}
                 </div>
               </div>
               <div class="btnrow btnrow-end">
-                <a class="btn btn-default" href="${links.kofi}">${px('coffee')}<span>Tip on Ko-fi</span></a>
-                <a class="btn" href="/">Back to Home</a>
-              </div>
-            </div>
+                ${buttons}
+              </div>`,
+          })}
           </div>`;
 }
 
-function notFoundPanel() {
-  return `          <div class="dialog dialog-small">
-            <div class="pane-title">${px('error')}<span>Error</span></div>
-            <div class="dialog-body">
-              <div class="dialog-main">
-                ${px('error', 32, 'dialog-icon')}
-                <div class="doc">
-                  <h1>Page not found</h1>
-                  <p>keepvaibin.com can't find <code id="missing-path">that page</code>. It might have moved, or the link has a typo.</p>
-                  <p>Click "Fix" to go back home.</p>
-                </div>
-              </div>
-              <div class="btnrow btnrow-end">
-                <a class="btn btn-default" href="/">Fix</a>
-              </div>
-            </div>
-          </div>`;
+function supportContent() {
+  return dialog({
+    title: 'Support keepvaibin',
+    icon: px('heart'),
+    iconName: 'heart',
+    h1: 'Support keepvaibin',
+    paras: [
+      "<p>Everything I make is open source and free, and it's going to stay that way. Nothing I make is ever going to be locked behind a paywall.</p>",
+      "<p>If you like what I'm doing and want to chip in, you can leave a tip on Ko-fi. It's completely optional! Tips go toward coffee, snacks (okay, mostly Taco Bell) and the time I spend on open source stuff in general.</p>",
+      "<p>And if you can't or don't want to, that's totally fine. Using the stuff I make, reporting bugs and telling people about it helps a ton too.</p>",
+      '<p>Thank you!</p>',
+    ],
+    buttons: `<a class="btn btn-default" href="${links.kofi}">${px('coffee')}<span>Tip on Ko-fi</span></a>
+                <a class="btn" href="/">Back to Home</a>`,
+  });
+}
+
+function notFoundContent() {
+  return dialog({
+    title: 'Error',
+    icon: px('error'),
+    iconName: 'error',
+    small: true,
+    h1: 'Page not found',
+    paras: [
+      '<p>keepvaibin.com can\'t find <code id="missing-path">that page</code>. It might have moved, or the link has a typo.</p>',
+      '<p>Click "Fix" to go back home.</p>',
+    ],
+    buttons: '<a class="btn btn-default" href="/">Fix</a>',
+  });
 }
 
 // ---------- assets ----------
 
-function readAsset(name) {
-  return readFileSync(join(ROOT, 'src', name), 'utf8');
-}
+const readAsset = (name) => readFileSync(join(ROOT, 'src', name), 'utf8');
 
 function minifyCss(css) {
   return css
@@ -492,62 +520,51 @@ const PAGES = [
   {
     file: 'index.html',
     route: '/',
-    tab: 'home',
+    nav: 'home',
     title: 'keepvaibin',
     description: site.description,
-    appTitle: 'keepvaibin',
-    appIcon: ICON.home,
     favicon: ICON.home,
-    panel: homePanel(),
+    content: homeContent(),
   },
   {
     file: 'nebula/index.html',
     route: '/nebula/',
-    tab: 'nebula',
+    nav: 'nebula',
     title: 'Nebula | keepvaibin',
     description:
       'Nebula is an unofficial native PC port of Super Mario Galaxy for Windows, Linux, macOS and Android, with its own renderer and mod support.',
-    appTitle: 'Nebula',
-    appIcon: ICON.nebulaLight,
     favicon: ICON.nebulaDark,
     ogImage: '/assets/icons/nebula-1024.png',
-    panel: nebulaPanel(),
+    content: nebulaContent(),
   },
   {
     file: 'lumalink/index.html',
     route: '/lumalink/',
-    tab: 'lumalink',
+    nav: 'lumalink',
     title: 'LumaLink | keepvaibin',
     description: 'LumaLink makes, checks, builds and packs mods for Nebula. For Windows, Linux and macOS.',
-    appTitle: 'LumaLink',
-    appIcon: ICON.luma,
     favicon: ICON.luma,
     ogImage: '/assets/icons/lumalink-512.png',
-    panel: lumalinkPanel(),
+    content: lumalinkContent(),
   },
   {
     file: 'donate/index.html',
     route: '/donate/',
-    tab: 'support',
+    nav: 'support',
     title: 'Support keepvaibin',
     description: "Everything I make is open source and free. If you'd like to leave a tip, you can do that here.",
-    appTitle: 'Support keepvaibin',
-    appIcon: ICON.support,
     favicon: ICON.support,
-    panel: supportPanel(),
+    content: supportContent(),
   },
   {
     file: '404.html',
     route: '/404.html',
-    tab: null,
+    nav: null,
     noindex: true,
     title: 'Page not found | keepvaibin',
     description: "That page doesn't exist.",
-    appTitle: 'Error',
-    appIcon: ICON.error,
     favicon: ICON.error,
-    address: 'keepvaibin.com',
-    panel: notFoundPanel(),
+    content: notFoundContent(),
   },
 ];
 
@@ -587,9 +604,14 @@ const resolves = (path) => {
 
 for (const file of walk(DIST).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
     const ref = m[1];
-    if (/^(https?:|mailto:|#)/.test(ref)) continue;
+    if (/^(https?:|mailto:)/.test(ref)) continue;
+    if (ref.startsWith('#')) {
+      if (!ref.startsWith('#px-') && !ids.has(ref.slice(1))) problems.push(`${file}: no element for ${ref}`);
+      continue;
+    }
     if (!ref.startsWith('/')) {
       problems.push(`${file}: relative link ${ref} (use a path starting with /)`);
       continue;

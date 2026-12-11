@@ -5,16 +5,19 @@ export const profile = {
   name: 'keepvaibin',
   handle: '@keepvaibin',
 
-  // One line under your name in the sidebar.
+  // The big heading at the top of the Home page.
+  greeting: "Hey, I'm keepvaibin!",
+
+  // One line under the heading.
   tagline: 'I make graphics, rendering and modding tools.',
 
   // >>> EDIT ME: your bio. Each string is one paragraph on the Home page. <<<
   bio: [
-    "Hey, I'm keepvaibin! I like taking old software apart and making it run properly on modern hardware, and most of what I make ends up being about graphics, rendering and the tools around them.",
+    "I like taking old software apart and making it run properly on modern hardware, and most of what I make ends up being about graphics, rendering and the tools around them.",
     'Right now that means Nebula and LumaLink. Both are open source and free, and they always will be.',
   ],
 
-  // Your picture in the sidebar. Set to null to use the pixel person icon instead.
+  // Your picture in the top bar and on the Home page. Set to null to use the pixel person icon instead.
   avatar: '/assets/avatar.png',
 };
 
