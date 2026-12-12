@@ -13,8 +13,7 @@ export const profile = {
 
   // >>> EDIT ME: your bio. Each string is one paragraph on the Home page. <<<
   bio: [
-    "I like taking old software apart and making it run properly on modern hardware, and most of what I make ends up being about graphics, rendering and the tools around them.",
-    'Right now that means Nebula and LumaLink. Both are open source and free, and they always will be.',
+    'I like older video games, especially if I can make it run (properly) on modern hardware.',
   ],
 
   // Your picture in the top bar and on the Home page. Set to null to use the pixel person icon instead.
@@ -29,6 +28,7 @@ export const site = {
 export const links = {
   github: 'https://github.com/keepvaibin',
   discord: 'https://discord.gg/2fJEdhAw2f',
+  youtube: 'https://www.youtube.com/spectravj',
   kofi: 'https://ko-fi.com/keepvaibin',
   nebulaSite: 'https://nebula.keepvaibin.com/',
   nebulaRepo: 'https://github.com/keepvaibin/nebula',

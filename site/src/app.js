@@ -68,7 +68,7 @@
       const mine = $(sel);
       const theirs = $(sel, doc);
       if (!mine || !theirs) continue;
-      for (const attr of ['content', 'href']) {
+      for (const attr of ['content', 'href', 'type']) {
         if (theirs.hasAttribute(attr)) mine.setAttribute(attr, theirs.getAttribute(attr));
       }
     }

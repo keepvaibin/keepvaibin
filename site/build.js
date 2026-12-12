@@ -57,7 +57,7 @@ function px(name, size = 16, cls = '') {
 }
 
 const ICON = {
-  home: '/assets/icons/computer.svg',
+  home: '/assets/icons/keepvaibin-32.png',
   support: '/assets/icons/heart.svg',
   error: '/assets/icons/error.svg',
   nebulaDark: '/assets/icons/nebula-icon-dark.svg',
@@ -125,7 +125,8 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${ogImage}">
 <meta name="twitter:card" content="${p.ogImage ? 'summary' : 'summary_large_image'}">
-<link rel="icon" href="${p.favicon}" type="image/svg+xml">
+<link rel="icon" href="${p.favicon}" type="${p.favicon.endsWith('.png') ? 'image/png' : 'image/svg+xml'}">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VERSION.css}">
 <script>document.documentElement.classList.add('js')</script>
 <script src="/assets/app.js?v=${ASSET_VERSION.js}" defer></script>
@@ -205,6 +206,7 @@ function homeContent() {
                   <ul class="textlinks">
                     <li><a href="${links.github}" rel="me">${px('terminal')}<span>GitHub</span></a></li>
                     <li><a href="${links.discord}">${px('chat')}<span>Discord</span></a></li>
+                    <li><a href="${links.youtube}" rel="me">${px('play')}<span>YouTube</span></a></li>
                   </ul>
                 </div>
               </div>`,
@@ -216,7 +218,7 @@ function homeContent() {
     icon: img(ICON.nebulaLight, 16),
     cls: 'card',
     body: `              ${nebulaArt}
-              <p class="card-sub">Native PC port of a Wii classic, with its own renderer, sound engine and mod support.</p>
+              <p class="card-sub">Native PC port of Super Mario Galaxy for the Wii, with a fully reconstructed renderer, sound engine and full mod support.</p>
               ${platformBadges(['Windows', 'Linux', 'macOS', 'Android'])}
               <div class="btnrow">
                 <a class="btn btn-default" href="/nebula/">Open Nebula</a>
@@ -231,7 +233,7 @@ function homeContent() {
     icon: img(ICON.luma, 16),
     cls: 'card',
     body: `              ${lumaArt}
-              <p class="card-sub">Makes, checks, builds and packs mods for Nebula, in a window or on the command line.</p>
+              <p class="card-sub">The modding tool for Nebula, allowing you to create new mods or convert existing ones.</p>
               ${platformBadges(['Windows', 'Linux', 'macOS'])}
               <div class="btnrow">
                 <a class="btn btn-default" href="/lumalink/">Open LumaLink</a>
@@ -303,10 +305,11 @@ function nebulaContent() {
             heading: 'h2',
             icon: px('book'),
             bodyCls: 'paper doc',
-            body: `              <p>Nebula is an unofficial native PC port of Super Mario Galaxy. It's built on the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation, and I've replaced the console-era parts of the engine (graphics, audio, loading, UI, particles, input and saves) with native ones. The gameplay, physics and 60 Hz game logic stay exactly how they were.</p>
-              <p>The biggest change is the renderer. The game used to write a long stream of Wii GPU commands every frame, and Nebula had to decode all of it again on the PC side. Now the game builds a list of real objects (meshes, materials, matrices, lights) and the renderer just walks that list. That's also what made frame interpolation, DLSS and frame generation possible.</p>
-              <p>You need your own copy of the game. Nebula doesn't include it, and it isn't affiliated with or endorsed by Nintendo. Questions or bug reports? Come by the <a href="${links.discord}">Discord</a>.</p>
-              <p class="note">Nebula icon by <a href="https://github.com/laihco">laihco</a>. The game's logic comes from the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation by SMGCommunity.</p>`,
+            body: `              <p>Nebula is an unofficial native PC port of Super Mario Galaxy. It's built on the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation, and I've replaced every console-era part of the engine (graphics, audio, loading, UI, particles, input and saves) with native ones, so that every system is not reliant on older code or logic, and doesn't have to emulate or even translate anything. The gameplay, physics and 60 Hz game logic stay exactly the same as well.</p>
+              <p>The biggest change is to the renderer. For example, the game used to write a long stream of Wii GPU commands during every frame, and Nebula (as well as other projects based on Petari) had to decode all of it again on the PC side every frame. Now, the game builds a list of real objects (meshes, materials, matrices, lights) and the renderer just goes across that list. That's one of the reasons that features like frame interpolation, DLSS and frame generation depend upon entirely.</p>
+              <p><strong>MAJOR DISCLAIMER:</strong> You will need your own copy of the game. Nebula will not include it and will never include it, and this project isn't affiliated with or endorsed by Nintendo.</p>
+              <p>Questions or bug reports? Join the <a href="${links.discord}">Discord</a>!</p>
+              <p class="note">Nebula icon by <a href="https://github.com/laihco">laihco</a>. The original, clean decompiled source code comes from the <a href="https://github.com/SMGCommunity/Petari">Petari</a> decompilation by SMGCommunity.</p>`,
           })}
 
           ${win({
@@ -375,8 +378,8 @@ function lumalinkContent() {
             heading: 'h2',
             icon: px('book'),
             bodyCls: 'paper doc',
-            body: `              <p>LumaLink makes, checks, builds and packs mods for <a href="/nebula/">Nebula</a> (<code>.luma</code> files). It checks your mod with the game's own validator, so a mod LumaLink packs is one the game will accept.</p>
-              <p>It has a normal window and a command line. Setup installs everything you need, the compiler included (clang and lld from LLVM 22.1.6), just for your account, so there's no administrator password. You don't even need Nebula installed to build, check and pack mods.</p>`,
+            body: `              <p>LumaLink makes, checks, builds and packs mods for <a href="/nebula/">Nebula</a> (<code>.luma</code> files). It checks your mod with the game's own validator, so the only format that is compatible is with Nebula.</p>
+              <p>During setup, LumaLink will install everything you need, the compiler included, just for your local account. You don't even need Nebula installed to build, check and pack mods!</p>`,
           })}
 
           ${win({
@@ -463,7 +466,7 @@ function supportContent() {
     h1: 'Support keepvaibin',
     paras: [
       "<p>Everything I make is open source and free, and it's going to stay that way. Nothing I make is ever going to be locked behind a paywall.</p>",
-      "<p>If you like what I'm doing and want to chip in, you can leave a tip on Ko-fi. It's completely optional! Tips go toward coffee, snacks (okay, mostly Taco Bell) and the time I spend on open source stuff in general.</p>",
+      "<p>If you like what I'm doing and want to chip in, you can leave a tip on Ko-fi. It's completely optional! Tips go toward coffee, snacks (okay, mostly Taco Bell) and the time I spend on these projects in general.</p>",
       "<p>And if you can't or don't want to, that's totally fine. Using the stuff I make, reporting bugs and telling people about it helps a ton too.</p>",
       '<p>Thank you!</p>',
     ],
