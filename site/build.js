@@ -71,7 +71,13 @@ const img = (src, size, cls = '', alt = '') =>
 const btn = (href, label, icon = '', cls = 'btn') =>
   `<a class="${cls}" href="${esc(href)}">${icon}<span>${label}</span></a>`;
 
-const avatar = (size, cls) => (profile.avatar ? img(profile.avatar, size, `avatar ${cls}`) : px('user', size, `avatar ${cls}`));
+// Adds ?v=<hash of the file> to a file from public/, so a changed picture isn't stuck in browser caches.
+function bust(path) {
+  const file = join(ROOT, 'public', path);
+  return existsSync(file) ? `${path}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}` : path;
+}
+
+const avatar = (size, cls) => (profile.avatar ? img(bust(profile.avatar), size, `avatar ${cls}`) : px('user', size, `avatar ${cls}`));
 
 // Minimize, maximize and close. They press like the real thing but don't do anything.
 const TB_BUTTONS = `<span class="tb-btns" aria-hidden="true"><button type="button" class="tb-btn" tabindex="-1"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M1 5h6v2H1z"/></svg></button><button type="button" class="tb-btn" tabindex="-1"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></button><button type="button" class="tb-btn tb-close" tabindex="-1"><svg width="8" height="7" viewBox="0 0 8 7"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z"/></svg></button></span>`;
@@ -125,8 +131,8 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${ogImage}">
 <meta name="twitter:card" content="${p.ogImage ? 'summary' : 'summary_large_image'}">
-<link rel="icon" href="${p.favicon}" type="${p.favicon.endsWith('.png') ? 'image/png' : 'image/svg+xml'}">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="${bust(p.favicon)}" type="${p.favicon.endsWith('.png') ? 'image/png' : 'image/svg+xml'}">
+<link rel="apple-touch-icon" href="${bust('/apple-touch-icon.png')}">
 <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VERSION.css}">
 <script>document.documentElement.classList.add('js')</script>
 <script src="/assets/app.js?v=${ASSET_VERSION.js}" defer></script>
